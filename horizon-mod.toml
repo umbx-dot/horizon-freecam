@@ -1,6 +1,6 @@
 id = "freecam_plus"
 name = "Freecam+"
-version = "2.0.1"
+version = "2.0.2"
 description = "Fly the camera away from your body while your player stays perfectly still. WASD, Space and Shift move it, Ctrl goes faster and the mouse wheel changes the speed."
 authors = ["_idom_"]
 license = "MIT"
@@ -10,12 +10,12 @@ capabilities = ["registries"]
 
 [native]
 game = "26.3"
-horizon = "0a875da91dbb0fdcb7ba8c42c11341aa229af51a"
-mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+horizon = "11cd4438f756aa5ed1fb90802dfde0cf7a9e38be"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
 
 [[native.mixin]]
 id = "turn"
-target = "horizon_client::game::perspective::Game<'_>::turn_player"
+target = "horizon_client::game::perspective::Game::turn_player"
 kind = "HEAD"
 cancellable = true
 helper = "src/mixins/turn.rs"
