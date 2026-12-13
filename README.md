@@ -2,7 +2,10 @@
 
 ![Freecam+ icon](icon.png)
 
-A native mod for [Horizon](https://github.com/horizon-rust/horizon). Press a key and your camera leaves your body. Fly it anywhere and look around freely while your player stays exactly where you left it, facing the same way.
+A native mod for [Horizon](https://gitlab.com/horizon-rust/horizon). Press a key and your camera leaves your body. Fly it anywhere and look around freely while your player stays exactly where you left it, facing the same way.
+
+Freecam+ **2.0.4** targets Horizon Nightly `11cd443` and pins the same signed
+Horizon Mixins revision as mods built against that SDK.
 
 ## Controls
 
