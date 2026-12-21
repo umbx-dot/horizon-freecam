@@ -47,7 +47,23 @@ Freecam+ is a `.hmod`: Rust source that the launcher compiles against the prebui
 | `cargo horizon-mod build` | Writes `target/horizon-mod/freecam_plus.hmod` |
 | `python tools/make_icon.py` | Redraws `icon.png` |
 
-Freecam+ uses Horizon's mod API: the toggle key mapping, `input_key`, `client_tick_post`, `movement_input`, `camera_pose`, `mouse_scrolling` and two settings the game draws in Options, Mods. Mouse look has no hook yet, so one `[[native.mixin]]` still runs at the start of Horizon's `turn_player`; that is why the mod is made for exactly one Horizon build.
+Freecam+ uses Horizon's mod API: the toggle key mapping, `input_key`, `client_tick_post`, `movement_input`, `camera_pose`, `player_turn` (mouse look), `mouse_scrolling` and two settings the game draws in Options, Mods. It uses no mixin, so it is not tied to one Horizon build: it is made for the build pinned in `horizon-mod.toml`, and the launcher also compiles it for other builds where nothing it uses has changed (`cargo horizon-mod build` packs the `uses.json` that tells it).
+
+## Horizon updates
+
+Horizon publishes a new Nightly every week. Most of them need nothing from Freecam+: it uses only the mod API, and the package's `uses.json` lets the launcher build it for every Nightly where nothing it uses has changed.
+
+The [`horizon-nightly` workflow](.github/workflows/horizon-nightly.yml) checks that every Monday with [`tools/horizon-nightly.mjs`](tools/horizon-nightly.mjs). When the mod no longer fits the Nightly, or its `Cargo.lock` no longer agrees with the game's, it opens a pull request that moves it there: pin, lock, patch version, a built and checked package. If the code no longer compiles against the new build, the pull request is a draft with the compiler errors and the API changes behind them. Merging the pull request publishes the version: the [release workflow](.github/workflows/release.yml) builds `freecam_plus-<version>.hmod`, attaches it to a release `v<version>` and puts the registry's `[[versions]]` record in the release notes.
+
+The same by hand, with Node 18 or newer and `cargo` and `cargo-horizon-mod` on `PATH`:
+
+| Command | What it does |
+|---|---|
+| `node tools/horizon-nightly.mjs status` | Whether the mod fits the current Nightly and its lock agrees with the game's |
+| `node tools/horizon-nightly.mjs update` | Moves it to the Nightly, only when it needs that |
+| `node tools/horizon-nightly.mjs install` | Copies the built package into Horizon's `horizon-native-mods` folder |
+
+Once per repository: turn on Actions (a fork starts with scheduled workflows off) and, under Settings, Actions, General, allow GitHub Actions to create pull requests.
 
 ## License
 

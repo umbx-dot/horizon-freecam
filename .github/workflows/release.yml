@@ -1,0 +1,63 @@
+# Publishes a GitHub release for every mod whose version has no tag yet: after a merged
+# horizon-nightly pull request, or any other version change on main. A pushed tag
+# (v<version>) releases it; its version must match horizon-mod.toml.
+# Each release carries the .hmod and, in its notes, the [[versions]] record for the registry.
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths: ["**/horizon-mod.toml"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # The Horizon commit whose cargo-horizon-mod builds and checks packages: the registry's
+  # checker revision (horizon-rust/horizon-mods, .github/horizon-rev).
+  HORIZON_TOOL_REV: 11cd4438f756aa5ed1fb90802dfde0cf7a9e38be
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Find the versions without a release
+        id: plan
+        run: node tools/horizon-nightly.mjs release --plan --github-output ${TAG:+--tag "$TAG"}
+
+      - name: Install the SDKs' Rust toolchains
+        if: steps.plan.outputs.pending != ''
+        env:
+          TOOLCHAINS: ${{ steps.plan.outputs.toolchains }}
+        run: |
+          for t in $TOOLCHAINS; do
+            rustup toolchain install "$t" --profile minimal --target wasm32-unknown-unknown --component rust-src
+          done
+          if [ -n "$TOOLCHAINS" ]; then rustup default "${TOOLCHAINS%% *}"; fi
+
+      - name: Cache cargo-horizon-mod
+        if: steps.plan.outputs.pending != ''
+        id: tool
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-horizon-mod
+          key: cargo-horizon-mod-${{ env.HORIZON_TOOL_REV }}
+
+      - name: Install cargo-horizon-mod
+        if: steps.plan.outputs.pending != '' && steps.tool.outputs.cache-hit != 'true'
+        run: cargo install --locked --git https://github.com/horizon-rust/horizon --rev "$HORIZON_TOOL_REV" cargo-horizon-mod
+
+      - name: Build, check and publish
+        if: steps.plan.outputs.pending != ''
+        run: node tools/horizon-nightly.mjs release ${TAG:+--tag "$TAG"}
