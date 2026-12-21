@@ -2,12 +2,10 @@ mod runtime;
 
 use mod_api::{
     self, CameraPoseEvent, CameraType, ClientHost, ClientTickPostEvent, Flow, Hooks, InputKeyEvent,
-    KeyAction, KeyRegistration, MouseScrollingEvent, MovementInputEvent, Registrar,
-    RegistrationContext, SettingSpec,
+    KeyAction, KeyRegistration, MouseScrollingEvent, MovementInputEvent, PlayerTurnEvent,
+    Registrar, RegistrationContext, SettingSpec,
 };
 use runtime as freecam;
-
-pub use runtime::turn;
 
 const ID: &str = "freecam_plus";
 const TOGGLE: &str = "toggle";
@@ -132,6 +130,15 @@ impl Hooks for Mod {
             *event.position = at;
             event.yaw = yaw;
             event.pitch = pitch;
+        }
+    }
+
+    /// Mouse look: while the camera is away the turn moves the camera, not the player.
+    fn player_turn(&self, _: &dyn ClientHost, event: &mut PlayerTurnEvent) -> Flow {
+        if freecam::turn(event.xo, event.yo) {
+            Flow::Cancel
+        } else {
+            Flow::Continue
         }
     }
 

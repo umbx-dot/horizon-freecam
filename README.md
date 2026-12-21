@@ -47,7 +47,7 @@ Freecam+ is a `.hmod`: Rust source that the launcher compiles against the prebui
 | `cargo horizon-mod build` | Writes `target/horizon-mod/freecam_plus.hmod` |
 | `python tools/make_icon.py` | Redraws `icon.png` |
 
-Freecam+ uses Horizon's mod API: the toggle key mapping, `input_key`, `client_tick_post`, `movement_input`, `camera_pose`, `mouse_scrolling` and two settings the game draws in Options, Mods. Mouse look has no hook yet, so one `[[native.mixin]]` still runs at the start of Horizon's `turn_player`; that is why the mod is made for exactly one Horizon build.
+Freecam+ uses Horizon's mod API: the toggle key mapping, `input_key`, `client_tick_post`, `movement_input`, `camera_pose`, `player_turn` (mouse look), `mouse_scrolling` and two settings the game draws in Options, Mods. It uses no mixin, so it is not tied to one Horizon build: it is made for the build pinned in `horizon-mod.toml`, and the launcher also compiles it for other builds where nothing it uses has changed (`cargo horizon-mod build` packs the `uses.json` that tells it).
 
 ## License
 
